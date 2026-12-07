@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: data-routes, namespace: {{ .Release.Namespace }}}
+data:
+  sites.yaml: |
+    apiVersion: 1
+    datasources:
+      - {name: JVM metrics, uid: meter, type: prometheus, url: 'http://meter:9090', access: proxy, isDefault: true, jsonData: {timeInterval: 4s}}
+      - name: Dispatch events
+        uid: events
+        type: elasticsearch
+        access: proxy
+        url: http://elasticsearch.telemetry:9200
+        jsonData: {index: dispatch-events, timeField: '@timestamp', logMessageField: message}
+      - {name: Request spans, uid: spans, type: jaeger, access: proxy, url: 'http://jaeger.dispatch:16686'}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: board, namespace: {{ .Release.Namespace }}}
+spec:
+  selector: {matchLabels: {app: board}}
+  template:
+    metadata: {labels: {app: board}}
+    spec:
+      {{- with .Values.preferredNode }}
+      nodeSelector: {kubernetes.io/hostname: {{ . | quote }}}
+      {{- end }}
+      containers:
+        - name: grafana
+          image: {{ .Values.grafanaImage | quote }}
+          imagePullPolicy: IfNotPresent
+          ports: [{name: ui, containerPort: 3000}]
+          env:
+            - {name: GF_SECURITY_ADMIN_PASSWORD, valueFrom: {secretKeyRef: {name: board-login, key: password}}}
+            - {name: GF_USERS_DEFAULT_THEME, value: light}
+            - {name: GF_ANALYTICS_CHECK_FOR_UPDATES, value: 'false'}
+          readinessProbe: {httpGet: {path: /api/health, port: ui}, periodSeconds: 4}
+          resources: {requests: {memory: 128Mi, cpu: 40m}, limits: {memory: 400Mi}}
+          volumeMounts:
+            - {name: sources, mountPath: /etc/grafana/provisioning/datasources}
+            - {name: provider, mountPath: /etc/grafana/provisioning/dashboards}
+            - {name: panels, mountPath: /var/lib/dispatch-boards}
+      volumes:
+        - {name: sources, configMap: {name: data-routes}}
+        - {name: provider, configMap: {name: route-provider}}
+        - {name: panels, configMap: {name: route-panels}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: board, namespace: {{ .Release.Namespace }}}
+spec:
+  selector: {app: board}
+  ports: [{name: ui, port: 3000, targetPort: ui}]
