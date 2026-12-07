@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: route-provider, namespace: {{ .Release.Namespace }}}
+data:
+  routes.yaml: |
+    apiVersion: 1
+    providers:
+      - name: dispatch
+        type: file
+        options: {path: /var/lib/dispatch-boards}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: route-panels, namespace: {{ .Release.Namespace }}}
+data:
+  route.json: |
+{{ .Files.Get "route.json" | indent 4 }}

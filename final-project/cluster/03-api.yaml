@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: tone-api, namespace: dispatch}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: tone-api}
+  template:
+    metadata:
+      labels: {app: tone-api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8080"
+    spec:
+      automountServiceAccountToken: false
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels: {app: tone-api}
+      containers:
+        - name: api
+          image: dispatch-tone:2
+          imagePullPolicy: Never
+          env:
+            - name: MANAGEMENT_OTLP_TRACING_ENDPOINT
+              value: http://jaeger.dispatch:4318/v1/traces
+            - {name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY, value: "1.0"}
+            - {name: JAVA_TOOL_OPTIONS, value: "-Xmx96m -XX:ActiveProcessorCount=2"}
+          ports: [{name: web, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: web}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 60m, memory: 128Mi}
+            limits: {cpu: 400m, memory: 260Mi}

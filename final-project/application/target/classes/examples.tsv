@@ -1,0 +1,36 @@
+positive	Hello and welcome aboard
+positive	Thanks for a swift delivery
+positive	Brilliant parcel tracking
+positive	Smooth pickup at the depot
+positive	Arrived early and intact
+positive	Fantastic help from the courier
+positive	Здравствуйте и добро пожаловать
+positive	Спасибо за быструю доставку
+positive	Посылка пришла вовремя
+positive	Курьер приятно удивил
+positive	Отличная упаковка товара
+positive	Заказ доставили аккуратно
+negative	Courier lost my parcel
+negative	Broken seal and crushed packaging
+negative	Awful delay at pickup
+negative	Wrong address on the label
+negative	Disappointed with repeated cancellations
+negative	Refund refused again
+negative	Курьер опоздал на час
+negative	Посылка потерялась по дороге
+negative	Помяли коробку и сломали товар
+negative	Плохая упаковка повреждена
+negative	Заказ отменили без предупреждения
+negative	Ужасная задержка
+neutral	Parcel barcode scanned
+neutral	Tracking number assigned
+neutral	Depot opens at nine
+neutral	Package weighs two kilos
+neutral	The route includes three stops
+neutral	Shipment record updated
+neutral	Создан номер накладной
+neutral	Заказ передан на склад
+neutral	Код отправления зарегистрирован
+neutral	Вес посылки два килограмма
+neutral	В маршруте три остановки
+neutral	Указан адрес пункта выдачи

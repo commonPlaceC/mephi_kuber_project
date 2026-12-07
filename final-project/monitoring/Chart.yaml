@@ -1,0 +1,5 @@
+apiVersion: v2
+name: route-observe
+description: Prometheus and Grafana for the dispatch classifier
+type: application
+version: 0.1.0

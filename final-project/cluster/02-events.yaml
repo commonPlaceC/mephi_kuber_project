@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: event-reader, namespace: dispatch}
+data:
+  pipeline.conf: |
+    [SERVICE]
+        Flush        1
+        Log_Level    warn
+        Parsers_File /fluent-bit/etc/parsers.conf
+    [INPUT]
+        Name             tail
+        Tag              dispatch.api
+        Path             /var/log/containers/*_dispatch_api-*.log
+        multiline.parser cri
+        DB               /cursor/dispatch.sqlite
+        Read_from_Head   On
+        Skip_Long_Lines  On
+    [FILTER]
+        Name         parser
+        Match        dispatch.api
+        Key_Name     log
+        Parser       docker
+        Reserve_Data Off
+    [OUTPUT]
+        Name                es
+        Match               dispatch.api
+        Host                elasticsearch.telemetry.svc
+        Port                9200
+        Index               dispatch-events
+        Suppress_Type_Name  On
+        Generate_ID         On
+        Retry_Limit         False
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: event-reader, namespace: dispatch}
+spec:
+  selector:
+    matchLabels: {component: event-reader}
+  template:
+    metadata:
+      labels: {component: event-reader}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: reader
+          image: cr.fluentbit.io/fluent/fluent-bit:3.2.10
+          args: [-c, /etc/pipeline/pipeline.conf]
+          resources:
+            requests: {memory: 16Mi, cpu: 10m}
+            limits: {memory: 96Mi}
+          volumeMounts:
+            - {name: logs, mountPath: /var/log, readOnly: true}
+            - {name: conf, mountPath: /etc/pipeline, readOnly: true}
+            - {name: positions, mountPath: /cursor}
+      volumes:
+        - name: logs
+          hostPath: {path: /var/log, type: Directory}
+        - name: positions
+          hostPath: {path: /var/lib/dispatch-reader, type: DirectoryOrCreate}
+        - name: conf
+          configMap: {name: event-reader}

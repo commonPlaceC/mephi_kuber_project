@@ -1,0 +1,17 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "@timestamp": {"type": "date"},
+      "event": {"type": "keyword"},
+      "message": {"type": "text"},
+      "traceId": {"type": "keyword"},
+      "spanId": {"type": "keyword"},
+      "replica": {"type": "keyword"},
+      "sentiment": {"type": "keyword"}
+    }
+  }
+}

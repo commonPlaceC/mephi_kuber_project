@@ -1,0 +1,3 @@
+prometheusImage: docker.io/prom/prometheus:v3.16.0
+grafanaImage: docker.io/grafana/grafana:11.6.1
+preferredNode: ""
